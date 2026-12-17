@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Add shop | ShopDesk{% endblock %}{% block content %}
+<div class="page-head"><small class="eyebrow">NEW WORKSPACE</small><h1>Add another shop</h1><p>Each shop has its own products, bills, and history.</p></div><form method="post" class="panel form-panel"><label>Shop name<input name="name" required maxlength="160" placeholder="Downtown Store"></label><label>Owner's real name<input name="owner" required maxlength="160" placeholder="Enter the owner's name"></label><label>Address<input name="address" maxlength="255" placeholder="Shop address"></label><label>Phone<input name="phone" maxlength="80" placeholder="Contact number"></label><button class="primary">Create shop workspace</button></form>
+{% endblock %}

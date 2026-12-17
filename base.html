@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}ShopDesk{% endblock %}</title><link rel="icon" type="image/png" href="{{ url_for('static', filename='shopdesk-logo.png') }}"><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><img class="brand-image" src="{{ url_for('static', filename='shopdesk-logo.png') }}" alt="ShopDesk logo"><span class="brand-name">ShopDesk<small>BUSINESS, IN ORDER</small></span></a>
+    <form action="{{ url_for('set_language') }}" method="post" class="language-picker"><label for="language">Language / भाषा / भाषा / ભાષા</label><select id="language" name="language">{% for code,name in languages.items() %}<option value="{{ code }}" {% if code == current_language %}selected{% endif %}>{{ name }}</option>{% endfor %}</select><input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}"><button class="small-button">Apply</button></form>
+    <p class="label">WORKSPACE</p>
+    <form action="{{ url_for('select_shop') }}" method="post" class="switcher">
+      <label for="shop_id">CURRENT SHOP</label>
+      <select name="shop_id" id="shop_id" {% if not shops %}disabled{% endif %}>
+        {% for shop in shops %}<option value="{{ shop.id }}" {% if current_shop and shop.id == current_shop.id %}selected{% endif %}>{{ shop.name }}{% if not shop.active %} (Disabled){% endif %}</option>{% endfor %}
+      </select><button class="small-button" {% if not shops %}disabled{% endif %}>Open shop</button>
+    </form>
+    {% if current_shop %}<a class="delete-current" href="{{ url_for('confirm_delete_shop', shop_id=current_shop.id) }}">Delete this shop</a>{% endif %}
+    <a class="add-shop" href="{{ url_for('add_shop') }}">＋ Add another shop</a>
+    <p class="label menu-label">MENU</p>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">◫　Overview</a>
+      <a href="{{ url_for('billing_page') }}">▤　New bill</a>
+      <a href="{{ url_for('products_page') }}">▦　Products</a>
+      <a href="{{ url_for('customers_page') }}">♙　Customers</a>
+      <a href="{{ url_for('history') }}">◷　Bill history</a>
+      <a href="{{ url_for('manage_shops') }}">⚙　Manage shops</a>
+    </nav>
+    <div class="profile"><span>{{ current_shop.owner[:2].upper() if current_shop and current_shop.owner else '—' }}</span><div><b>{{ current_shop.owner if current_shop and current_shop.owner else 'Owner name needed' }}</b><small>{{ current_shop.name if current_shop else 'No shop selected' }}</small></div></div>
+  </aside>
+  <main><header>Workspace <span>/</span> <b>{{ current_shop.name if current_shop else 'No shop selected' }}</b><div class="saved"><i></i> MySQL database</div></header>
+    {% if low_stock_warnings %}<div class="stock-popup-wrap"><section class="stock-popup" role="alert"><div class="stock-popup-title">⚠ Low stock in {{ current_shop.name }}</div><p>These products have fewer than 10 units left:</p><ul>{% for product in low_stock_warnings %}<li><b>{{ product.name }}</b><span>{{ product.stock }} left</span></li>{% endfor %}</ul><div class="stock-popup-actions"><a href="{{ url_for('products_page') }}">Review products</a><form method="post" action="{{ url_for('dismiss_stock_warnings') }}"><input type="hidden" name="shop_id" value="{{ current_shop.id }}"><input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}"><button>Dismiss</button></form></div></section></div>{% endif %}
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="messages">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</body></html>

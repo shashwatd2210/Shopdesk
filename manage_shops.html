@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Manage shops | ShopDesk{% endblock %}{% block content %}
+<div class="section-title page-top"><div><h1>Manage shops</h1><p>Update each shop's owner name, disable it, or permanently delete it.</p></div><a class="primary" href="{{ url_for('add_shop') }}">＋ Add another shop</a></div>
+<div class="table-wrap"><table><thead><tr><th>SHOP</th><th>OWNER NAME</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
+{% for shop in shop_rows %}<tr><td><b>{{ shop.name }}</b></td><td><form class="owner-edit" method="post" action="{{ url_for('update_shop_owner', shop_id=shop.id) }}"><input name="owner" value="{{ shop.owner }}" required maxlength="160" aria-label="Owner name for {{ shop.name }}"><button class="link">Save name</button></form></td><td><span class="pill {% if not shop.active %}warn{% endif %}">{{ 'Enabled' if shop.active else 'Disabled' }}</span></td><td class="actions"><form method="post" action="{{ url_for('toggle_shop', shop_id=shop.id) }}"><button class="link">{{ 'Disable' if shop.active else 'Enable' }}</button></form><a class="link danger" href="{{ url_for('confirm_delete_shop', shop_id=shop.id) }}">Delete</a></td></tr>
+{% else %}<tr><td colspan="4" class="empty">No shops yet. Add a shop workspace to begin.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Bill history | ShopDesk{% endblock %}{% block content %}
+<div class="page-head"><small class="eyebrow">SALES RECORDS</small><h1>Bill history</h1><p>Every sale recorded in the selected shop workspace.</p></div>
+{% for bill in bills %}
+<article class="bill-card">
+  <div class="bill-heading"><div><span class="id">#{{ '%04d'|format(bill.shop_bill_number) }}</span><b>{{ bill.customer }}</b></div><div class="bill-meta"><span>{{ bill.created_at.strftime('%d %b %Y, %I:%M %p') }}</span><a class="primary pdf-button" href="{{ url_for('bill_pdf', bill_id=bill.id) }}">Download PDF</a></div></div>
+  <table class="items-table"><thead><tr><th>ITEM</th><th>QTY</th><th>PRICE</th><th class="right">SUBTOTAL</th></tr></thead><tbody>
+    {% for item in bill["items"] %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>₹{{ '%.2f'|format(item.price|float) }}</td><td class="right">₹{{ '%.2f'|format((item.price|float) * item.quantity) }}</td></tr>{% endfor %}
+  </tbody><tfoot><tr><td colspan="3">Total</td><td class="right">₹{{ '%.2f'|format(bill.total|float) }}</td></tr></tfoot></table>
+</article>
+{% else %}<div class="table-wrap empty">No bills yet for this shop.</div>{% endfor %}
+{% endblock %}

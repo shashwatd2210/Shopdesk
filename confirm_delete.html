@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Confirm deletion | ShopDesk{% endblock %}{% block content %}
+<div class="page-head"><small class="eyebrow">DELETE WORKSPACE</small><h1>Delete “{{ shop.name }}”?</h1><p>This permanently deletes the shop, its products, bills, and bill history from MySQL.</p></div><form method="post" class="panel confirm-panel" action="{{ url_for('delete_shop', shop_id=shop.id) }}"><button class="danger-button">Yes, delete this shop and its records</button><a class="secondary" href="{{ url_for('manage_shops') }}">Keep shop</a></form>
+{% endblock %}
